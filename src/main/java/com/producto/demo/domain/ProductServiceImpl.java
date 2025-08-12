@@ -12,11 +12,9 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -112,34 +110,45 @@ public class ProductServiceImpl implements ProductService{
                 .findAll()
                 .stream()
                 .map(ProductServiceImpl::mapProductEntity2Dto)
-                .map(product->{
-
-                    if(finalCampaignResponse
-                            .stream()
-                            .noneMatch(c->c.getProducts().contains(product.getId()))){
-                        log.info("No se aplican descuentos para el producto: {}",product.getId());
-                        return product;
-                    }
-
-                    double totalDiscounts = finalCampaignResponse
-                            .stream()
-                            .filter(c->c.getProducts().contains(product.getId()))
-                            .mapToDouble(CampaignResponseDto::getDiscount).sum();
-                    final double basePrice = product.getPrice();
-                    final double discountPrice = basePrice - (basePrice*totalDiscounts);
-                    log.info("Producto: {} precio original: {} descuentos sumados: {} precio final: {} para usuario: {}",product.getId(),basePrice,totalDiscounts,discountPrice,userId);
-                    product.setPrice(discountPrice);
-                    return product;
-                })
+                .map(product-> applyCampaignsDiscounts(userId, product, finalCampaignResponse))
                 .collect(Collectors.toList());
+    }
+
+    private static ProductDto applyCampaignsDiscounts(String userId, ProductDto product, List<CampaignResponseDto> finalCampaignResponse) {
+        if(finalCampaignResponse
+                .stream()
+                .noneMatch(c->c.getProducts().contains(product.getId()))){
+            log.info("No se aplican descuentos para el producto: {}", product.getId());
+            return product;
+        }
+
+        double totalDiscounts = finalCampaignResponse
+                .stream()
+                .filter(c->c.getProducts().contains(product.getId()))
+                .mapToDouble(CampaignResponseDto::getDiscount).sum();
+        final double basePrice = product.getPrice();
+        final double discountPrice = basePrice - (basePrice*totalDiscounts);
+        log.info("Producto: {} precio original: {} descuentos sumados: {} precio final: {} para usuario: {}", product.getId(),basePrice,totalDiscounts,discountPrice, userId);
+        product.setPrice(discountPrice);
+        return product;
     }
 
     @Override
     public ProductDto findById(String userId,Long id) throws ProductNotFoundException {
         log.info("Calling findById: {}",id);
+        List<CampaignResponseDto> campaignResponse = new ArrayList<>();
+        if(StringUtils.isNotEmpty(userId)){
+            campaignResponse = campaingApiService.getCampaignByUserId(userId);
+            log.info("Aplicando campanias: {} al usuario: {}",campaignResponse.size(),userId);
+        }else{
+            log.info("No se ha enviado usuario, no se aplican campanias");
+        }
+
+        List<CampaignResponseDto> finalCampaignResponse = campaignResponse;
         return repository
                 .findById(id)
                 .map(ProductServiceImpl::mapProductEntity2Dto)
+                .map(product-> applyCampaignsDiscounts(userId, product, finalCampaignResponse))
                 .orElseThrow(()-> new ProductNotFoundException("Product not found: "+id));
     }
 
