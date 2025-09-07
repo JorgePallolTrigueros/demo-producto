@@ -130,6 +130,7 @@ public class ProductServiceImpl implements ProductService{
         final double discountPrice = basePrice - (basePrice*totalDiscounts);
         log.info("Producto: {} precio original: {} descuentos sumados: {} precio final: {} para usuario: {}", product.getId(),basePrice,totalDiscounts,discountPrice, userId);
         product.setPrice(discountPrice);
+        product.setOriginalPrice(basePrice);
         return product;
     }
 

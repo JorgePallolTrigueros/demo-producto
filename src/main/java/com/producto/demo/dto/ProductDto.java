@@ -26,6 +26,8 @@ public class ProductDto {
     private String description;
     @PositiveOrZero
     private double price;
+    @PositiveOrZero
+    private double originalPrice;
     @NotEmpty
     private String category;
 
