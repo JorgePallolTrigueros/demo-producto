@@ -92,6 +92,18 @@ function detalle(nombre, valor, clase = '') {
   return fila;
 }
 
+function archivarRecibo(lineas, totales) {
+  const recibos = id('recibos');
+  const copia = crear('section');
+  copia.append(crear('h2', id('titulo').textContent));
+  // Solo se copian aspectos del pedido ya confirmado, sin enlaces ni controles de la cesta.
+  for (const fila of [...lineas, ...totales]) copia.append(fila.cloneNode(true));
+  recibos.prepend(copia);
+  if (recibos.childElementCount > 10) recibos.lastElementChild.remove();
+  id('pedidos').textContent = '(' + recibos.childElementCount + ')';
+  id('historial').hidden = false;
+}
+
 function cesta() {
   const items = seleccion();
   id('titulo').textContent = 'Tu cesta';
@@ -128,6 +140,7 @@ function cesta() {
 
     actualizar();
     id('titulo').textContent = 'Pedido de prueba ' + ++recibo;
+    archivarRecibo(lineas, totales);
     id('lineas').replaceChildren(...lineas);
     id('totales').replaceChildren(...totales);
     id('accion').textContent = 'Seguir comprando';
@@ -154,6 +167,9 @@ id('cerrar').addEventListener('click', () => dialogo.close());
 id('reiniciar').addEventListener('click', () => {
   productos.forEach(p => { p.stock = p.inicial; p.unidades = 0; });
   recibo = 0;
+  id('recibos').replaceChildren();
+  id('historial').open = false;
+  id('historial').hidden = true;
   id('promo').checked = false;
   id('filtros').firstElementChild.click();
   id('estado').textContent = 'Demo reiniciada';

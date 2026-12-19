@@ -4,7 +4,7 @@ Servicio de productos, categorías, galería e inventario en Java 17 y Spring Bo
 
 ## Probar la tienda en el navegador
 
-Abre [demo/index.html](demo/index.html) desde una copia local. Elige productos, activa la campaña de Huerta y abre la cesta para ver el ahorro, el subtotal y el IVA del ejercicio. La simulación reserva unidades, actualiza el stock y muestra un recibo ficticio. Se reinicia al recargar la página. No conecta a la API, cobra ni pide datos personales.
+Abre [demo/index.html](demo/index.html) desde una copia local. Elige productos, activa la campaña de Huerta y abre la cesta para ver el ahorro, el subtotal y el IVA del ejercicio. La simulación reserva unidades, actualiza el stock y muestra un recibo ficticio. En Pedidos de prueba puedes consultar los diez últimos recibos. Los importes se conservan aunque cambie la campaña. Se reinicia al recargar la página. No conecta a la API, cobra ni pide datos personales.
 
 ## Ejecutar la API
 
