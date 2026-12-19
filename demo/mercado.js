@@ -72,7 +72,7 @@ function actualizar() {
     img.alt = '';
     lamina.append(img);
     const restante = p.stock - p.unidades;
-    lamina.append(crear('small', restante ? restante + ' disponibles' : 'Agotado'));
+    lamina.append(crear('small', restante ? restante + (restante === 1 ? ' disponible' : ' disponibles') : 'Agotado'));
     const datos = crear('div', undefined, 'datos');
     datos.append(crear('h2', p.nombre), crear('p', p.detalle));
     const fila = crear('div', undefined, 'fila');
