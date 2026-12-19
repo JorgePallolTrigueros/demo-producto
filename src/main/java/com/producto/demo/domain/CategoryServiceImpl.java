@@ -2,85 +2,63 @@ package com.producto.demo.domain;
 
 import com.producto.demo.dao.entity.CategoryEntity;
 import com.producto.demo.dao.repository.CategoryRepository;
+import com.producto.demo.dao.repository.ProductRepository;
 import com.producto.demo.dto.CategoryDto;
 import com.producto.demo.dto.CategoryRequestDto;
 import com.producto.demo.exception.CategoryNotFoundException;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
-@Service // bean
-@AllArgsConstructor
+@Service
+@RequiredArgsConstructor
+@Transactional
 public class CategoryServiceImpl implements CategoryService {
+    private final CategoryRepository categories;
+    private final EntityManager db;
+    private final ProductRepository products;
 
-    private final CategoryRepository repository;
-
-
-    @Override
-    public CategoryDto save(CategoryRequestDto categoryRequestDto) {
-
-        CategoryEntity categoryToSave = new CategoryEntity();
-        categoryToSave.setId(categoryRequestDto.getName());
-        categoryToSave.setDescription(categoryRequestDto.getDescription());
-
-        return mapCategoryEntity2Dto(repository.saveAndFlush(categoryToSave));
+    public CategoryDto save(CategoryRequestDto request) {
+        String name = request.getName().strip();
+        if (name.contains("/") || name.contains("\\") || name.equals(".") || name.equals(".."))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        if (categories.existsById(name)) throw new ResponseStatusException(HttpStatus.CONFLICT);
+        var category = new CategoryEntity(name);
+        category.setDescription(request.getDescription().strip());
+        db.persist(category);
+        return dto(category);
     }
 
-    @Override
+    @Transactional(readOnly = true)
     public List<CategoryDto> findAll() {
-        return repository
-                .findAll()
-                .stream()
-                .map(CategoryServiceImpl::mapCategoryEntity2Dto)
-                .collect(Collectors.toList());
+        return categories.findAll().stream().map(CategoryServiceImpl::dto).toList();
     }
 
-    @Override
-    public CategoryDto findById(String id) throws CategoryNotFoundException {
-        return repository
-                .findById(id)
-                .map(CategoryServiceImpl::mapCategoryEntity2Dto)
-                .orElseThrow(() -> new CategoryNotFoundException("category not found: " + id));
+    @Transactional(readOnly = true)
+    public CategoryDto findById(String id) { return dto(get(id)); }
+
+    public CategoryDto update(CategoryDto data) {
+        var category = get(data.getId());
+        category.setDescription(data.getDescription().strip());
+        return dto(category);
     }
 
-
-    @Override
-    public CategoryDto update(final CategoryDto categoryDto) {
-        return repository
-                .findById(categoryDto.getId())
-                .map(categoryEntity -> {
-
-                    mapCategoryDto2Entity(categoryDto, categoryEntity);
-
-                    return mapCategoryEntity2Dto(repository.saveAndFlush(categoryEntity));
-                })
-                .orElseThrow(() -> new CategoryNotFoundException("category not found: " + categoryDto.getId()));
+    public void delete(String id) {
+        var category = get(id);
+        if (products.existsByCategoryEntity_Id(id)) throw new ResponseStatusException(HttpStatus.CONFLICT);
+        categories.delete(category);
     }
 
-
-    @Override
-    public void delete(final String id) throws CategoryNotFoundException {
-        repository
-                .findById(id)
-                .ifPresentOrElse(
-                        repository::delete,
-                        () -> {
-                            throw new CategoryNotFoundException("category not found: " + id);
-                        }
-                );
+    private CategoryEntity get(String id) {
+        return categories.findById(id).orElseThrow(() -> new CategoryNotFoundException("Categoría inexistente"));
     }
 
-    private static void mapCategoryDto2Entity(CategoryDto categoryDto, CategoryEntity categoryEntity) {
-        categoryEntity.setDescription(categoryDto.getDescription());
+    private static CategoryDto dto(CategoryEntity entity) {
+        return new CategoryDto(entity.getId(), entity.getDescription());
     }
-
-    private static CategoryDto mapCategoryEntity2Dto(CategoryEntity categoryEntity) {
-        CategoryDto categoryDto = new CategoryDto();
-        categoryDto.setId(categoryEntity.getId());
-        categoryDto.setDescription(categoryEntity.getDescription());
-        return categoryDto;
-    }
-
 }

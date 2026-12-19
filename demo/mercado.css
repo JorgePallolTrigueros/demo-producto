@@ -1,0 +1,88 @@
+* {box-sizing:border-box}
+:root {--verde:#153c2c;--papel:#faf8f0;--linea:#d5d9c9;--rojo:#b43919;--serif:Georgia,serif;background:var(--papel);color:var(--verde);font:16px/1.45 system-ui,sans-serif}
+body,h1,h2,p {margin:0}
+a,button {font:inherit;color:inherit;cursor:pointer;background:none;border:0;text-decoration:none;padding:0}
+button:disabled {opacity:.55;cursor:default}
+a:hover,#reiniciar:hover {text-decoration:underline}
+:focus-visible {outline:3px solid #2362af;outline-offset:3px}
+header {position:sticky;top:0;background:var(--papel);border-bottom:1px solid var(--linea);z-index:2}
+header>div,main,footer {width:min(92%,1130px);margin:auto}
+header>div,.fila,.cabecera,.controles,footer,.oferta,.marca,#abrir,.cantidad,#filtros {display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div {height:76px;position:relative;font-size:.95rem;font-weight:650}
+.marca {position:absolute;left:50%;transform:translateX(-50%);gap:4px;font:bold 2.1rem var(--serif);letter-spacing:-.06em}
+.marca img {width:64px;transform:rotate(-12deg)}
+#abrir,#accion {font-weight:650;background:var(--verde);color:#fff;border-radius:60px;padding:12px 19px}
+#abrir {gap:8px;padding:10px 15px}
+#abrir svg {width:21px}
+#cuenta {min-width:24px;padding:2px 6px;border-radius:50px;background:#ffdd79;color:var(--verde);font-size:.87rem}
+.cabecera {margin:38px 0 30px}
+.sello {color:var(--rojo);font-size:.75rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750;margin-bottom:8px}
+h1 {font:normal clamp(2.6rem,5vw,4.6rem)/1.07 var(--serif);letter-spacing:-.06em}
+.oferta {border:1px solid #dec488;background:#ffedc7;border-radius:10px;padding:10px 16px;cursor:pointer;font-size:.87rem}
+.oferta b {display:block;font-size:1.04rem;color:#933415}
+.oferta input {margin:0;width:22px;height:22px;accent-color:var(--verde)}
+.controles {margin-bottom:20px}
+#filtros {gap:6px}
+#filtros button {padding:9px 17px;border-radius:99px;border:1px solid var(--linea);font-weight:580;font-size:.9rem}
+#filtros button[aria-pressed=true],#filtros button:hover {background:var(--verde);color:#fff}
+#resultados,.datos p,footer,#aviso {color:#505e51;font-size:.92rem}
+#catalogo {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+article {border-radius:16px;overflow:hidden;background:#fffefa;border:1px solid #e1e3d8}
+.lamina {position:relative;height:clamp(205px,18vw,238px);display:grid;place-items:center}
+.naranja {background:#ffe5af}
+.aceite {background:#d6e5c4}
+.cafe {background:#e5dcf4}
+.tomate {background:#fad5c0}
+.miel {background:#f6dfa4}
+.pera {background:#dbeae7}
+.lamina img {position:absolute;width:95%;height:92%;bottom:2%}
+.lamina small {position:absolute;top:12px;left:12px;background:#fffdf3e8;border-radius:25px;padding:5px 10px;font-size:.76rem;font-weight:620}
+.datos {padding:18px 20px}
+h2 {font:normal 1.65rem/1.15 var(--serif);letter-spacing:-.04em}
+.datos p {margin:4px 0 12px}
+.precio {font-size:1.27rem;letter-spacing:-.04em}
+.precio s {display:block;font:normal .85rem system-ui;color:#676e63}
+.precio:has(s) {color:var(--rojo)}
+.cantidad {gap:0;border-radius:40px;background:var(--verde);color:white;flex-shrink:0}
+.cantidad button,#cerrar {height:44px;width:44px;border-radius:50%;font-size:1.4rem}
+.cantidad button:enabled:hover,#abrir:hover,#accion:hover {background:#266445}
+.cantidad strong {min-width:1.3em;text-align:center}
+footer {gap:18px;border-top:1px solid var(--linea);margin-block:36px 22px;padding-top:20px;align-items:baseline;flex-wrap:wrap}
+#reiniciar {font-weight:700;color:var(--verde)}
+.oculto {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+dialog {width:min(100%,465px);height:100%;max-height:100dvh;max-width:100%;margin:0 0 0 auto;padding:clamp(20px,4vw,36px);border:0;background:var(--papel);color:inherit}
+dialog::backdrop {background:#091e18ad}
+body:has(dialog[open]) {overflow:hidden}
+dialog h2 {font-size:2rem}
+#cerrar {border:1px solid var(--linea);flex-shrink:0}
+#lineas,#totales {margin:25px 0}
+.linea {display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 0;border-bottom:1px solid var(--linea)}
+.linea .cantidad {justify-self:start}
+dialog .fila {margin-bottom:12px}
+.ahorro {color:#276044}
+.total {font-size:1.35rem;border-top:1px solid var(--linea);padding-top:15px}
+#accion {width:100%;min-height:50px}
+#aviso {margin-top:15px}
+@media(max-width:850px) {
+  #catalogo {grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+  .cabecera {align-items:start;flex-flow:column;gap:18px;margin:26px 0 20px}
+  .oferta b {display:inline;margin-left:4px}
+}
+@media(max-width:585px) {
+  header>div {font-size:.82rem;height:66px}
+  .marca {font-size:1.57rem}
+  .marca img,#abrir svg,#resultados {display:none}
+  #abrir {padding:9px 11px;gap:5px}
+  #catalogo {grid-template-columns:1fr}
+  .oferta {padding:10px;justify-content:start;width:100%;font-size:.82rem;gap:9px}
+  .oferta b {font-size:.88rem}
+  #filtros button {padding:10px 15px}
+  h1 {font-size:clamp(2rem,10vw,3rem)}
+  .lamina {height:185px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .lamina img {transition:transform .32s ease-out}
+  article:hover .lamina img {transform:translateY(-4px) rotate(-4deg) scale(1.055)}
+  dialog[open] {animation:entrada .25s ease-out}
+  @keyframes entrada {from {transform:translateX(100%)}}
+}

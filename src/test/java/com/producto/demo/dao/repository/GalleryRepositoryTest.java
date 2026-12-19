@@ -1,178 +1,36 @@
 package com.producto.demo.dao.repository;
 
-import com.producto.demo.dao.entity.CategoryEntity;
-import com.producto.demo.dao.entity.GalleryEntity;
-import com.producto.demo.dao.entity.ProductEntity;
-import jakarta.transaction.Transactional;
-import lombok.extern.slf4j.Slf4j;
-import org.assertj.core.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import com.producto.demo.service.storage.FileStorageService;
+import java.nio.file.*;
+import java.io.ByteArrayOutputStream;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.Optional;
+class GalleryRepositoryTest {
+    @TempDir Path temp;
 
-@Slf4j
-@SpringBootTest
-public class GalleryRepositoryTest {
-
-    @Autowired
-    private CategoryRepository categoryRepository;
-
-    @Autowired
-    private GalleryRepository galleryRepository;
-
-    @Autowired
-    private ProductRepository productRepository;
-
-    public static boolean saved = false;
-
-
-    @BeforeEach
-    @Transactional
-    public void init(){
-
-        if(saved){
-            return;
-        }
-
-
-            var categoryEntity = new CategoryEntity();
-            categoryEntity.setId("CATEGORY_1");
-            categoryEntity.setDescription("TEST");
-            categoryRepository.saveAndFlush(categoryEntity);
-
-
-
-
-            var product1 = new ProductEntity();
-            product1.setName("Producto 1");
-            product1.setDescription("P1");
-            product1.setPrice(10.00);
-            product1.setCategoryById("CATEGORY_1");
-
-            product1 = productRepository.saveAndFlush(product1);
-
-
-
-        GalleryEntity gallery1 = new GalleryEntity();
-        gallery1.setUrl("URL 1");
-        gallery1.setProductEntityById(1L);
-
-
-        GalleryEntity gallery2 = new GalleryEntity();
-        gallery2.setUrl("URL 1");
-        gallery2.setProductEntityById(1L);
-
-        this.galleryRepository.saveAndFlush(gallery1);
-        this.galleryRepository.saveAndFlush(gallery2);
-
-
-        saved= true;
+    @Test void storesOnlyDecodedPixels() throws Exception {
+        var service = new FileStorageService(temp.toString());
+        var bytes = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(4, 3, BufferedImage.TYPE_INT_RGB), "jpeg", bytes);
+        var input = new MockMultipartFile("file", "foto.jpg", "image/jpeg", bytes.toByteArray());
+        var url = service.save(2L, input);
+        assertTrue(url.matches("/uploads/2-[a-f0-9-]+[.]png"));
+        var image = service.read(url.substring("/uploads/".length()));
+        assertEquals('P', image[1]);
+        service.remove(url);
+        try (var contents = Files.list(temp)) { assertEquals(0, contents.count()); }
     }
 
-    @Test
-    @Transactional
-    void test_01_findAll() {
-        log.info("test_01_findAll");
-        galleryRepository.findAll().forEach(p-> log.info(p.toString()));
+    @Test void rejectsUnreadableFiles() {
+        var service = new FileStorageService(temp.toString());
+        var data = new MockMultipartFile("file", "foto.png", "image/png", new byte[]{1, 2, 3});
+        assertThrows(ResponseStatusException.class, () -> service.save(1L, data));
+        assertThrows(ResponseStatusException.class, () -> service.read("otro.txt"));
     }
-
-    @Test
-    @Transactional
-    void test_02_findById(){
-        log.info("test_02_findById");
-        Optional<GalleryEntity> findResult = galleryRepository.findById(1L);
-
-        if(findResult.isPresent()){
-            log.info("Existe");
-            log.info(findResult.get().toString());
-        }else{
-            log.info("No existe");
-        }
-
-        Assertions.assertThat(findResult).isNotEmpty();
-    }
-
-
-    @Test
-    void test_02_findById_ExpectedNotExist(){
-        log.info("test_02_findById");
-        Optional<GalleryEntity> findResult = galleryRepository.findById(-1L);
-
-        if(findResult.isPresent()){
-            log.info("Existe");
-            log.info(findResult.get().toString());
-        }else{
-            log.info("No existe");
-        }
-
-        Assertions.assertThat(findResult).isEmpty();
-    }
-
-
-
-    @Test
-    @Transactional
-    void test_03_save(){
-        log.info("test_03_save");
-
-
-        var categoryEntity = new CategoryEntity();
-        categoryEntity.setId("CATEGORY_1");
-        categoryEntity.setDescription("TEST");
-        categoryRepository.saveAndFlush(categoryEntity);
-
-
-
-
-        var product1 = new ProductEntity();
-        product1.setName("Producto 1");
-        product1.setDescription("P1");
-        product1.setPrice(10.00);
-        product1.setCategoryById("CATEGORY_1");
-
-        product1 = productRepository.saveAndFlush(product1);
-
-        GalleryEntity galleryToSave = new GalleryEntity();
-
-        galleryToSave.setUrl("galeria ");
-        galleryToSave.setProductEntityById(product1.getId());
-
-
-        GalleryEntity gallerySaved = galleryRepository.saveAndFlush(galleryToSave);
-
-        Optional<GalleryEntity> findResult = galleryRepository.findById(gallerySaved.getId());
-
-        if(findResult.isPresent()){
-            log.info("Existe");
-            log.info(findResult.get().toString());
-        }else{
-            log.info("No existe");
-        }
-
-        Assertions.assertThat(findResult).isNotEmpty();
-    }
-
-
-
-    @Test
-    void test_04_delete(){
-        log.info("test_04_delete");
-
-        galleryRepository.deleteById(1L);
-
-        Optional<GalleryEntity> findResult = galleryRepository.findById(1L);
-
-        if(findResult.isPresent()){
-            log.info("No se pudo borrar");
-        }else{
-            log.info("Se borro exitosamente");
-        }
-
-        Assertions.assertThat(findResult).isEmpty();
-    }
-
 }
-

@@ -5,12 +5,14 @@ package com.producto.demo.dao.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Data
+@Getter
+@Setter
 @Entity
 @Table(name = "category")
 public class CategoryEntity {
@@ -20,7 +22,7 @@ public class CategoryEntity {
     private String id;
     @NotEmpty
     private String description;
-    @OneToMany(cascade = CascadeType.ALL,mappedBy = "categoryEntity")
+    @OneToMany(mappedBy = "categoryEntity")
     private List<ProductEntity> products=new ArrayList<>();
 
     public CategoryEntity() {

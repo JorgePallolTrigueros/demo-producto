@@ -2,14 +2,16 @@ package com.producto.demo.dao.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-@Data
+@Getter
+@Setter
 @Entity
 @Table(name = "product")
 public class ProductEntity {
@@ -24,14 +26,14 @@ public class ProductEntity {
     @PositiveOrZero
     private double price;
 
-    @PositiveOrZero
-    private BigDecimal quantity;
+    @NotNull @PositiveOrZero
+    private BigDecimal quantity = BigDecimal.ZERO;
 
     @Column(name = "created_at")
     private Date createdAt = new Date();
 
     @ManyToOne(optional = false)
-    @JoinColumn(name="category_id", nullable=false, updatable=false)
+    @JoinColumn(name="category_id", nullable=false)
     private CategoryEntity categoryEntity;
 
     @OneToMany(cascade = CascadeType.ALL,mappedBy = "productEntity")

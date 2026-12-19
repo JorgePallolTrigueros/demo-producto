@@ -1,29 +1,22 @@
 package com.producto.demo.dto;
 
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.PositiveOrZero;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
+import jakarta.validation.constraints.*;
+import lombok.*;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProductRequestDto {
-    @NotEmpty
+    @NotBlank @Size(max = 255)
     private String name;
-    @NotEmpty
+    @NotBlank @Size(max = 255)
     private String description;
-    @PositiveOrZero
-    private double price;
-    @NotEmpty
+    @NotNull @PositiveOrZero @Digits(integer = 8, fraction = 2)
+    private Double price;
+    @NotBlank @Size(max = 255)
     private String category;
-    @PositiveOrZero
+    @NotNull @PositiveOrZero @Digits(integer = 9, fraction = 0)
     private BigDecimal quantity;
 }

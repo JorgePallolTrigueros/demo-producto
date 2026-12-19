@@ -1,78 +1,92 @@
 package com.producto.demo.service.storage;
 
-import org.springframework.stereotype.Service;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import org.springframework.util.FileSystemUtils;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.io.IOException;
+import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageInputStream;
+import java.io.*;
 import java.nio.file.*;
-import java.util.UUID;
-import java.util.stream.Stream;
+import java.util.*;
 
-@Service
+@Slf4j
+@RestController
 public class FileStorageService {
+    private static final String PREFIX = "/uploads/";
+    private final Path root;
 
-    // Carpeta externa en la raíz del proyecto o donde arranque la app
-    private final Path root = Paths.get("uploads");
+    public FileStorageService(@Value("${catalog.images}") String path) {
+        root = Path.of(path).toAbsolutePath().normalize();
+    }
 
-    public void init() {
+    public String save(long id, MultipartFile file) {
+        if (file == null || file.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        if (file.getSize() > 4 * 1024 * 1024) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
+        var image = decode(file);
+        String name = id + "-" + UUID.randomUUID() + ".png";
+        boolean created = false;
         try {
             Files.createDirectories(root);
-        } catch (IOException e) {
-            throw new RuntimeException("Could not initialize uploads folder!", e);
-        }
-    }
-
-    /**
-     * Guarda el MultipartFile en uploads/{directory}/{directory}-{uuid}.{ext}
-     * y devuelve la URL pública: http://{host}:{port}/uploads/{directory}/{filename}
-     */
-    public String save(String directory, MultipartFile file) {
-        try {
-            // 1. Crea uploads/{directory}
-            Path dirPath = root.resolve(directory);
-            if (!Files.exists(dirPath)) {
-                Files.createDirectories(dirPath);
+            try (var output = Files.newOutputStream(root.resolve(name), StandardOpenOption.CREATE_NEW)) {
+                created = true;
+                if (!ImageIO.write(image, "png", output)) throw new IOException("PNG");
             }
-
-            // 2. Genera nombre único
-            String extension = getExtension(file.getOriginalFilename());
-            String filename = directory + "-" + UUID.randomUUID() + extension;
-
-            // 3. Copia el archivo
-            Path destinationFile = dirPath.resolve(filename);
-            Files.copy(file.getInputStream(), destinationFile, StandardCopyOption.REPLACE_EXISTING);
-
-            // 4. Construye URL pública
-            return ServletUriComponentsBuilder.fromCurrentContextPath()
-                    .path("/uploads/")
-                    .path(directory + "/")
-                    .path(filename)
-                    .toUriString();
-
-        } catch (Exception e) {
-            throw new RuntimeException("Could not store the file. Error: " + e.getMessage(), e);
+            return PREFIX + name;
+        } catch (IOException ex) {
+            if (created) remove(PREFIX + name);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    public void deleteAll() {
-        FileSystemUtils.deleteRecursively(root.toFile());
+    private static java.awt.image.BufferedImage decode(MultipartFile file) {
+        try (var in = file.getInputStream(); var data = new MemoryCacheImageInputStream(in)) {
+            var readers = ImageIO.getImageReaders(data);
+            if (!readers.hasNext()) throw invalid();
+            var reader = readers.next();
+            try {
+                if (!Set.of("png","jpeg").contains(reader.getFormatName().toLowerCase(Locale.ROOT))) throw invalid();
+                reader.setInput(data, true, true);
+                int width = reader.getWidth(0), height = reader.getHeight(0);
+                if (width > 4096 || height > 4096 || (long) width * height > 8_000_000) throw invalid();
+                return reader.read(0);
+            } finally {
+                reader.dispose();
+            }
+        } catch (IOException | IllegalArgumentException ex) {
+            throw invalid();
+        }
     }
 
-    public Stream<Path> loadAll() {
+    private static ResponseStatusException invalid() {
+        return new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    }
+
+    private static boolean valid(String name) {
+        return name.matches("[0-9]+-[a-f0-9-]{36}[.]png");
+    }
+
+    @GetMapping(value = "/uploads/{name}", produces = MediaType.IMAGE_PNG_VALUE)
+    public byte[] read(@PathVariable String name) {
+        if (!valid(name)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        try (var input = Files.newInputStream(root.resolve(name), LinkOption.NOFOLLOW_LINKS)) {
+            return input.readAllBytes();
+        } catch (IOException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    public void remove(String url) {
+        if (url == null || !url.startsWith(PREFIX)) return;
+        String name = url.substring(PREFIX.length());
+        if (!valid(name)) return;
         try {
-            return Files.walk(root, 1)
-                    .filter(path -> !path.equals(root))
-                    .map(root::relativize);
-        } catch (IOException e) {
-            throw new RuntimeException("Could not load the files!", e);
+            Files.deleteIfExists(root.resolve(name));
+        } catch (IOException ex) {
+            log.warn("No se pudo retirar una imagen del catálogo");
         }
-    }
-
-    private String getExtension(String filename) {
-        if (filename == null) return "";
-        int dot = filename.lastIndexOf('.');
-        return (dot >= 0) ? filename.substring(dot) : "";
     }
 }
