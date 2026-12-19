@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; connect-src 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Mercado · Spring y microservicios</title>
+  <link rel="icon" href="naranja.svg">
+  <link rel="stylesheet" href="mercado.css">
+  <script defer src="mercado.js"></script>
+</head>
+<body>
+  <header><div>
+    <a id="volver" href="https://github.com/JorgePallolTrigueros/demo-producto">← GitHub</a>
+    <span class="marca"><img src="naranja.svg" alt="">Mercado</span>
+    <button id="abrir" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20l-3 12H5zM6 9l4-7m8 7l-4-7M9 12l1 6m5-6l-1 6"/></svg>Cesta <span id="cuenta">0</span></button>
+  </div></header>
+  <main>
+    <div class="cabecera">
+      <div>
+        <p class="sello">Tienda de demostración</p>
+        <h1>La compra de hoy</h1>
+      </div>
+      <label class="oferta"><input type="checkbox" id="promo"><span>Activar campaña <b>−15 % en Huerta</b></span></label>
+    </div>
+    <div class="controles">
+      <div id="filtros" role="group" aria-label="Categoría">
+        <button aria-pressed="true">Todo</button><button aria-pressed="false">Huerta</button><button aria-pressed="false">Despensa</button>
+      </div>
+      <span id="resultados"></span>
+    </div>
+    <details id="historial" hidden>
+      <summary>Pedidos de prueba <span id="pedidos"></span></summary>
+      <p>Se conservan los diez últimos recibos hasta reiniciar la demo o recargar la página.</p>
+      <div id="recibos"></div>
+    </details>
+    <section id="catalogo" aria-label="Productos"></section>
+    <noscript>Activa JavaScript para simular una compra.</noscript>
+  </main>
+  <footer>
+    <p>Spring y microservicios · Simulación local sin pagos ni envíos de correo. El IVA del 21 % reproduce el ejercicio.</p>
+    <button id="reiniciar">Reiniciar demo</button>
+  </footer>
+  <div role="status" id="estado" class="oculto"></div>
+  <dialog aria-labelledby="titulo">
+    <div class="fila"><h2 id="titulo">Tu cesta</h2><button id="cerrar" aria-label="Cerrar cesta" autofocus>×</button></div>
+    <div id="lineas"></div>
+    <div id="totales"></div>
+    <button id="accion"></button>
+    <p id="aviso"></p>
+  </dialog>
+</body>
+</html>

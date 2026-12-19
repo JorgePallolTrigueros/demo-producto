@@ -1,9 +1,11 @@
 package com.producto.demo.dao.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
-@Data
+@Getter
+@Setter
 @Entity
 @Table(name = "gallery")
 public class GalleryEntity {

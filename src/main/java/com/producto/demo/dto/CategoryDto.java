@@ -1,6 +1,7 @@
 package com.producto.demo.dto;
 
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -12,8 +13,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CategoryDto {
-    @NotNull
+    @NotBlank @Size(max = 255)
     private String id;
-    @NotEmpty
+    @NotBlank @Size(max = 255)
     private String description;
 }

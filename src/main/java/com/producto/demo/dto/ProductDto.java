@@ -1,6 +1,8 @@
 package com.producto.demo.dto;
 
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
@@ -20,18 +22,18 @@ import java.util.List;
 public class ProductDto {
     @NotNull
     private Long id;
-    @NotEmpty
+    @NotBlank @Size(max = 255)
     private String name;
-    @NotEmpty
+    @NotBlank @Size(max = 255)
     private String description;
-    @PositiveOrZero
-    private double price;
+    @NotNull @PositiveOrZero @Digits(integer = 8, fraction = 2)
+    private Double price;
     @PositiveOrZero
     private double originalPrice;
-    @NotEmpty
+    @NotBlank @Size(max = 255)
     private String category;
 
-    @PositiveOrZero
+    @NotNull @PositiveOrZero @Digits(integer = 9, fraction = 0)
     private BigDecimal quantity;
     private Date createdAt;
     @Builder.Default

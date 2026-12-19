@@ -35,3 +35,12 @@ out/
 
 ### VS Code ###
 .vscode/
+.env
+.env.*
+/uploads/
+/catalog-images/
+**/application-local.*
+*.log
+*.p12
+*.pem
+/src/main/resources/static/uploads/
